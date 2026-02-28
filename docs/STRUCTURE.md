@@ -1,233 +1,241 @@
-# File Structure — Self-Improving Prompt Engine (SIPE)
+# SIPE Directory Structure
 
-## Engine Root: `D:\ai-self-improving-prompts\`
-
-This is the engine directory. It contains only protocol files and run outputs. No app code is ever written here at the root level. All generated builds live under `runs/`.
+Complete layout of every file and folder in `D:\ai-self-improving-prompts\`.
 
 ---
 
-## Protocol Files (Root Level)
-
-These files define the engine's behavior. They are read by Claude Code at the start of each run and referenced throughout the lifecycle. They are never modified during a run.
+## Full Directory Tree
 
 ```
 D:\ai-self-improving-prompts\
-├── CLAUDE.md
-├── SELF_IMPROVE.md
-├── GUARDRAILS.md
-├── EVALUATION.md
-├── LAUNCH.md
-├── README.md
-└── spec.md
+│
+├── CLAUDE.md                              ← MASTER ORCHESTRATOR (read this first)
+├── SELF_IMPROVE.md                        ← Build-evaluate-rewrite cycle protocol
+├── GUARDRAILS.md                          ← All guardrail rules (G1-G8, S1-S3)
+├── EVALUATION.md                          ← Scoring rubric and evaluation protocol
+├── LAUNCH.md                              ← User-facing launch prompts
+├── README.md                              ← Setup, prerequisites, first-run guide
+│
+├── docs/
+│   ├── ORIGINAL_SPEC.md                   ← Original spec (for traceability)
+│   ├── REQUIREMENTS.md                    ← User stories in Given/When/Then format
+│   ├── SCOPE.md                           ← MVP vs future features
+│   ├── ARCHITECTURE.md                    ← This engine's architecture (this file's neighbor)
+│   ├── STRUCTURE.md                       ← This file
+│   ├── adr/
+│   │   └── 001-protocol-engine-design.md  ← Key design decision ADR
+│   └── reviews/                           ← Devil's Advocate + Scalability review outputs
+│
+├── templates/
+│   └── PROMPT_EVOLUTION_TEMPLATE.md       ← Template for run traceability logs
+│
+├── runs/                                  ← All run outputs live here (gitignored or not)
+│   ├── horse-website/                     ← Example run (name slugified from one-liner)
+│   │   ├── prompts/
+│   │   │   ├── original.md               ← FROZEN: exact user one-liner, never modified
+│   │   │   ├── v1.md                     ← Expanded prompt (no change log)
+│   │   │   ├── v2.md                     ← Rewritten prompt + change log table
+│   │   │   └── v3.md                     ← Rewritten prompt + change log table
+│   │   ├── builds/
+│   │   │   ├── v1/
+│   │   │   │   ├── index.html            ← Main HTML file (must be openable in browser)
+│   │   │   │   ├── styles.css            ← All styles (or style.css — consistent per build)
+│   │   │   │   ├── script.js             ← Optional — only if interactivity needed
+│   │   │   │   └── assets/
+│   │   │   │       └── *.jpg / *.png     ← Images sourced via Chrome during build
+│   │   │   ├── v2/
+│   │   │   │   ├── index.html
+│   │   │   │   ├── styles.css
+│   │   │   │   ├── script.js
+│   │   │   │   └── assets/
+│   │   │   └── v3/
+│   │   │       ├── index.html
+│   │   │       ├── styles.css
+│   │   │       ├── script.js
+│   │   │       └── assets/
+│   │   ├── evaluations/
+│   │   │   ├── eval-v1.md                ← Evaluation report: scores, assessment, critique
+│   │   │   ├── eval-v2.md
+│   │   │   ├── eval-v3.md
+│   │   │   └── screenshots/
+│   │   │       ├── v1/
+│   │   │       │   ├── desktop.png       ← Screenshot at 1440px viewport
+│   │   │       │   └── mobile.png        ← Screenshot at 375px (if responsiveness tested)
+│   │   │       ├── v2/
+│   │   │       │   ├── desktop.png
+│   │   │       │   └── mobile.png
+│   │   │       └── v3/
+│   │   │           ├── desktop.png
+│   │   │           └── mobile.png
+│   │   └── PROMPT_EVOLUTION.md           ← Final deliverable: full traceability log
+│   └── {next-run}/                       ← Each run gets its own directory
+│
+└── output/                               ← (Optional) Copies of PROMPT_EVOLUTION.md
+    └── horse-website-evolution.md        ← For easy access without navigating runs/
 ```
 
-### `CLAUDE.md`
-**Role:** Master orchestrator. The first and only file Claude Code reads automatically when launched in this directory.
+---
 
-**Contents:**
-- Declares that this is SIPE and links to all other protocol files
-- Defines the run lifecycle state machine (INIT → EXPAND → BUILD → EVALUATE → REWRITE → FINALIZE)
-- Specifies which file to consult at each lifecycle state
-- Defines global engine rules (no sub-agents, append-only log, original.md is immutable, etc.)
-- Tells the engine how to handle its own errors and unexpected states
+## File Descriptions
 
-**When consulted:** Always — it is the entry point.
+### Protocol Files (Root Level)
+
+#### `CLAUDE.md`
+The entry point and master orchestrator. Claude Code reads this first on every session start. Contains:
+- Engine identity and purpose statement
+- Instruction to load all other protocol files before executing
+- Run initialization protocol (create directory structure, write original.md)
+- Main iteration loop definition (N rounds, how to sequence each phase)
+- Global constraints (lite-mode only, max round time, tech defaults)
+- Guardrail authority declaration (GUARDRAILS.md rules are binding)
+- Immutability rules (what can never be modified)
+
+#### `SELF_IMPROVE.md`
+The cycle protocol. Contains the detailed how-to for every phase of each round:
+- **§ Intake:** How to freeze original.md, how to name runs
+- **§ Expand:** How to turn a one-liner into a structured buildable prompt
+- **§ Build:** Lite-mode build instructions, image sourcing via Chrome, file naming conventions
+- **§ Evaluate:** How to call EVALUATION.md, how to write eval-v{N}.md
+- **§ Round Decision:** Logic for ITERATE / STOP_EARLY / HALT
+- **§ Rewrite:** How to read eval report, target weaknesses, draft improvements
+- **§ Finalize:** How to write the final PROMPT_EVOLUTION.md verdict section
+
+#### `GUARDRAILS.md`
+All safety constraints. Contains:
+- G1–G8 hard guardrails with exact violation detection logic
+- S1–S3 soft guardrails with warning format
+- Violation logging format (what to write to PROMPT_EVOLUTION.md)
+- Violation counter rules (how to count, when G8 triggers)
+- Correction procedures for each guardrail type (strip / compress / revert)
+- Examples of violations and correct resolutions
+
+#### `EVALUATION.md`
+The scoring rubric. Contains:
+- Fixed criteria table with weights (Intent Alignment 25%, Visual Quality 20%, etc.)
+- How to derive prompt-specific criteria from the one-liner
+- Weight rescaling formula when extra criteria are added
+- Code review checklist (HTML structure, CSS, JS, responsiveness, content)
+- Visual review checklist (color, typography, layout, images, prompt feel-match)
+- Self-critique questions (the three mandatory questions)
+- Composite score formula
+- `eval-v{N}.md` output format (the exact markdown template to use)
+- Strength-locking rules (7/10+ elements are protected per G6)
+
+#### `LAUNCH.md`
+User-facing. Contains two ready-to-paste launch prompts:
+1. **Standard Run:** "Run SIPE on: [one-liner]" — uses default 3 rounds
+2. **Custom Rounds:** "Run SIPE on: [one-liner] | max-rounds: N" — up to 5 rounds
+Includes a brief explanation of what will happen and where to find outputs.
+
+#### `README.md`
+Human-readable setup guide. Contains:
+- Prerequisites checklist (Claude Code version, Chrome extension)
+- Step-by-step: install Chrome extension, launch `claude --chrome`
+- Quick-start example (horse website)
+- Explanation of outputs (what PROMPT_EVOLUTION.md contains)
+- Troubleshooting: what to do if Chrome integration fails
 
 ---
 
-### `SELF_IMPROVE.md`
-**Role:** Iteration loop protocol. Defines what happens inside each round.
+### Template Files
 
-**Contents:**
-- EXPAND protocol: how to turn a one-liner into a structured prompt v1
-- BUILD protocol: how to build a static site in lite-mode (lead agent writes directly)
-- EVALUATE trigger: when to switch to EVALUATION.md
-- REWRITE protocol: how to read the evaluation and produce the next prompt version
-- Round management: how to count rounds, detect max reached, trigger early stop
-- Change log format: the structured table appended to each prompt file
-
-**When consulted:** At the start of each round (EXPAND, BUILD, REWRITE states).
+#### `templates/PROMPT_EVOLUTION_TEMPLATE.md`
+The structural template for every run's traceability log. Pre-populated sections:
+- Run metadata (name, one-liner, date, max rounds)
+- Original prompt (frozen)
+- Per-round section template (score table, changes, screenshots reference)
+- Guardrail violation log table
+- Soft guardrail warning log
+- Final verdict section (score trajectory, verdict type, human-readable summary)
 
 ---
 
-### `GUARDRAILS.md`
-**Role:** Constraint enforcement. The rulebook consulted before every state transition.
+### Docs Files (Factory Artifacts)
 
-**Contents:**
-- G1: Original Intent Lock — definition, detection method, correction protocol
-- G2: Max Iterations Cap — default 3, max 5, enforcement timing
-- G3: Prompt Size Limit — 500-word ceiling, compression protocol
-- G4: No Feature Explosion — feature comparison method, stripping protocol
-- G5: No Tech Stack Drift — stack locking mechanism, enforcement timing
-- G6: No Deletion of Working Elements — element tracking, protection verification protocol
-- G7: Halt on Regression — score comparison threshold (>1 point decrease), halt procedure
-- G8: Max Guardrail Violations — counter mechanism, threshold (3 violations), halt procedure
-- S1: Diminishing Returns — threshold (<0.5 points), early stop recommendation
-- S2: Prompt Similarity — similarity detection (>90% identical), warning protocol
-- S3: Oscillation Detection — change reversal detection, double-trigger halt
-- Violation log format: how violations are written to PROMPT_EVOLUTION.md
+#### `docs/ORIGINAL_SPEC.md`
+Original spec from the user — preserved for traceability. Not used by the engine during runs.
 
-**When consulted:** Before every REWRITE (G1, G3, G4, G5, G6), after every EVALUATE (G7, G8, S1, S2, S3).
+#### `docs/REQUIREMENTS.md`
+User stories in Given/When/Then format. Not used by the engine during runs — used by the factory build process.
 
----
+#### `docs/SCOPE.md`
+MVP features vs out-of-scope features. Not used by the engine during runs.
 
-### `EVALUATION.md`
-**Role:** Scoring rubric and evaluation methodology.
+#### `docs/ARCHITECTURE.md`
+This engine's architecture document. Describes file inventory, execution flow, data flow, guardrail integration, evaluation pipeline, and CLAUDE.md's role.
 
-**Contents:**
-- Fixed criteria definitions and weights: Intent Alignment (25%), Visual Quality (20%), Code Quality (15%), Completeness (15%), Content Relevance (15%), Responsiveness (10%)
-- Dynamic criteria derivation: keyword extraction rules for one-liner parsing, how additional criteria are added to the rubric, normalization of weights when dynamic criteria are added
-- Code review protocol: what to read, what to look for, how to score each criterion from code
-- Visual review protocol: Chrome integration steps, screenshot procedure, how to score from screenshot, degraded mode (Chrome unavailable)
-- Self-critique protocol: the three mandatory questions and how answers map to scores
-- Evaluation report template (eval-vN.md format): complete section-by-section format with field descriptions
-- Score confidence flags: `[code-only]` flag for degraded mode, 10% confidence penalty rule
-- Composite score calculation: weighted average formula
+#### `docs/STRUCTURE.md`
+This file. Complete directory map.
 
-**When consulted:** During EVALUATE state (after each build).
+#### `docs/adr/001-protocol-engine-design.md`
+Architecture Decision Record: why markdown protocol files (not a coded application) is the right approach.
+
+#### `docs/reviews/`
+Output directory for Devil's Advocate and Scalability Review agents during the factory build process. Not relevant during normal SIPE runs.
 
 ---
 
-### `LAUNCH.md`
-**Role:** User-facing launch prompts.
+### Run Artifacts (Generated Per Run)
 
-**Contents:**
-- Standard launch prompt (copy-paste ready): includes one-liner placeholder, max rounds config, Chrome prerequisite reminder
-- Custom config launch prompt: for advanced users who want to override defaults (max rounds, evaluation weight adjustments)
-- Pre-flight checklist: Chrome extension installed, `claude --chrome` flag, Chrome open and connected
-- Example runs with expected output descriptions
-- How to interpret PROMPT_EVOLUTION.md after a run
+#### `runs/{run-name}/prompts/original.md`
+The user's exact one-liner, nothing else. Created once at intake. NEVER modified. All guardrail checks reference this file to verify alignment.
 
-**When consulted:** By the user — not by the engine. The engine reads the user's launched prompt to extract the one-liner and config.
+**Format:**
+```markdown
+# Original Intent (FROZEN)
 
----
+{user's exact one-liner}
 
-### `README.md`
-**Role:** Human setup and usage guide.
-
-**Contents:**
-- What SIPE is and what question it answers
-- Prerequisites: Claude Code, Chrome, Claude in Chrome extension
-- Setup steps: how to install, how to launch with `claude --chrome`
-- How to read the output (PROMPT_EVOLUTION.md, builds/)
-- Example output descriptions
-- Known limitations and degraded mode explanation
-- How to run multiple experiments (runs are self-contained)
-
-**When consulted:** By humans, not the engine.
-
----
-
-### `spec.md`
-**Role:** Original product specification (traceability artifact).
-
-**Contents:** The original spec as authored. Not modified after initial build. Preserved for traceability.
-
-**When consulted:** Reference only. Not part of the engine's runtime.
-
----
-
-## Templates Directory
-
-```
-templates/
-└── PROMPT_EVOLUTION_TEMPLATE.md
-```
-
-### `templates/PROMPT_EVOLUTION_TEMPLATE.md`
-**Role:** Blank template for the traceability log. Copied to `runs/{run-name}/PROMPT_EVOLUTION.md` at INIT.
-
-**Contents:**
-- Header with run metadata fields (run name, one-liner, max rounds, Chrome available, date)
-- Frozen Original Prompt section (filled at INIT)
-- Evaluation Rubric section (fixed + dynamic criteria, filled at INIT)
-- Per-round sections (repeated for each round): prompt used, scores table, composite score, strengths, weaknesses, guardrail check results
-- Violations Log section (append-only during run)
-- Final Verdict section (filled at FINALIZE): score trajectory, IMPROVED/PLATEAU/REGRESSED verdict, reasoning
-
-**When consulted:** Copied at INIT. Appended to throughout the run. Never modified in-place — only appended.
-
----
-
-## Docs Directory (Build-Time Artifacts)
-
-```
-docs/
-├── ORIGINAL_SPEC.md        ← Copy of spec.md (traceability)
-├── REQUIREMENTS.md         ← User stories in Given/When/Then format
-├── SCOPE.md                ← MVP features vs. out of scope
-├── ARCHITECTURE.md         ← This architecture document
-├── STRUCTURE.md            ← This file
-├── adr/
-│   └── 001-initial-architecture.md   ← Architecture decision record
-└── reviews/                ← Checkpoint review outputs (from build process)
+Frozen: {date}
+Run: {run-name}
 ```
 
-These are factory build artifacts — produced during the SIPE engine's own construction, not during user runs. They document the engine's own design decisions.
+#### `runs/{run-name}/prompts/v1.md`
+The expanded prompt for round 1. Contains structured instructions derived from the one-liner. No change log (it's the first version). Structured as:
+- Goal / Purpose
+- Visual Style Requirements
+- Content Requirements
+- Technical Requirements
+- Section Structure
+- Evaluation Criteria (prompt-specific ones derived here)
 
+#### `runs/{run-name}/prompts/v{N}.md` (N > 1)
+Expanded prompt from round N-1's evaluation, rewritten to address weaknesses. Same structure as v1.md, plus an appended change log:
+
+```markdown
 ---
-
-## Runs Directory (Runtime Outputs)
-
-```
-runs/
-└── {run-name}/             ← One directory per run (e.g., "horse-website", "dark-dashboard")
-    ├── prompts/
-    │   ├── original.md     ← Frozen one-liner (written at INIT, never modified)
-    │   ├── v1.md           ← Expanded prompt (written at EXPAND)
-    │   ├── v2.md           ← Rewritten prompt with change log (written at REWRITE_1)
-    │   └── v3.md           ← Rewritten prompt with change log (written at REWRITE_2)
-    ├── builds/
-    │   ├── v1/             ← Static site from prompt v1
-    │   │   ├── index.html
-    │   │   ├── style.css
-    │   │   ├── script.js
-    │   │   └── assets/     ← Images downloaded via Chrome (royalty-free sources)
-    │   ├── v2/
-    │   └── v3/
-    ├── evaluations/
-    │   ├── eval-v1.md      ← Full evaluation report for v1
-    │   ├── eval-v2.md
-    │   ├── eval-v3.md
-    │   └── screenshots/
-    │       ├── v1/
-    │       │   ├── desktop.png   ← 1440px viewport screenshot
-    │       │   └── mobile.png    ← 375px viewport screenshot (if applicable)
-    │       ├── v2/
-    │       └── v3/
-    └── PROMPT_EVOLUTION.md ← Append-only traceability log (master record of the run)
+## Changes from v{N-1} → v{N}
+| Change | Reason | Weakness Addressed |
+|--------|--------|--------------------|
+| ... | ... | ... |
 ```
 
-### Run Naming Convention
-Run names are derived from the one-liner by the engine at INIT:
-- Take the subject noun(s) from the one-liner
-- Slugify: lowercase, hyphens for spaces, strip special chars
-- Examples: "make a beauty website representing horses" → `horse-website`
-- Examples: "build a dark mode developer dashboard" → `dark-dev-dashboard`
-- If a collision occurs (run dir already exists), append a numeric suffix: `horse-website-2`
+#### `runs/{run-name}/builds/v{N}/`
+Complete app built from `prompts/v{N}.md`. Default structure:
+- `index.html` — single-page app, fully self-contained
+- `styles.css` — all styles
+- `script.js` — only if interactivity is needed
+- `assets/` — images downloaded via Chrome (Unsplash/Pexels)
 
-### Run Isolation Guarantee
-Each run is fully self-contained. Protocol files are read but never modified. Multiple runs can coexist. Deleting a run directory removes all trace of that run without affecting others or the engine.
+Once the engine begins evaluating v{N}, the `builds/v{N}/` directory is never modified.
 
----
+#### `runs/{run-name}/evaluations/eval-v{N}.md`
+Full evaluation report for round N. Contains:
+- Prompt reference
+- Screenshot references
+- Per-criterion scores with written justification
+- Composite score
+- Visual assessment (from screenshot review)
+- Strengths (protected for next round per G6)
+- Weaknesses (drive next prompt rewrite)
+- Self-critique answers
+- Round recommendation: ITERATE / STOP_EARLY / HALT_REGRESSION
 
-## Factory Infrastructure
+#### `runs/{run-name}/evaluations/screenshots/v{N}/desktop.png`
+Full-page screenshot of `builds/v{N}/index.html` taken at 1440px viewport width via Chrome.
 
-```
-.claude/
-└── factory-rules.md        ← Inherited factory rules from D:\ai-factory
-```
+#### `runs/{run-name}/evaluations/screenshots/v{N}/mobile.png`
+Screenshot at 375px viewport width. Created only if responsiveness is an active evaluation criterion.
 
-This file contains the factory's master CLAUDE.md rules, copied here for reference. The engine does not require the factory to operate — this is a standalone system.
-
----
-
-## File Count Summary
-
-| Category | Count | Notes |
-|----------|-------|-------|
-| Protocol files | 6 | CLAUDE.md, SELF_IMPROVE.md, GUARDRAILS.md, EVALUATION.md, LAUNCH.md, README.md |
-| Templates | 1 | PROMPT_EVOLUTION_TEMPLATE.md |
-| Docs (build artifacts) | 5 | ARCHITECTURE.md, STRUCTURE.md, REQUIREMENTS.md, SCOPE.md, ADR |
-| Per-run outputs | Variable | 3 prompts + 3 builds + 3 eval reports + screenshots + 1 evolution log |
-| Factory infra | 1 | .claude/factory-rules.md |
+#### `runs/{run-name}/PROMPT_EVOLUTION.md`
+The final deliverable. Created from template at run start, updated after each round, finalized at run end. Contains the full story of the run: where it started, what changed, why, and whether it worked.

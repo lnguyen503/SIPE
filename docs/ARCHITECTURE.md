@@ -231,9 +231,9 @@ flowchart TD
 | G6 — Protect High Scores | Post-rewrite | GUARDRAILS.md | Restore removed elements |
 | G7 — Halt on Regression | Round decision | SELF_IMPROVE.md | Halt run |
 | G8 — Max Violations | After any G1-G6 trigger | GUARDRAILS.md | Halt run if counter ≥ 3 |
-| S1 — Diminishing Returns | Round decision | SELF_IMPROVE.md | Log + consider early stop |
+| S1 — Diminishing Returns | Round decision (N ≥ 3) | SELF_IMPROVE.md | MANDATORY STOP after 2 consecutive sub-0.5 improvements |
 | S2 — Prompt Similarity | Post-rewrite | GUARDRAILS.md | Log warning |
-| S3 — Oscillation | Post-rewrite (compare to v{N-1}) | GUARDRAILS.md | Log; halt if 2nd occurrence |
+| S3 — Oscillation | Post-rewrite (compare to ALL prior versions) | GUARDRAILS.md | Log; HALT_OSCILLATION if 2nd occurrence |
 
 ---
 

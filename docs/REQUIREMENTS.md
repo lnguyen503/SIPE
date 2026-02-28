@@ -1,84 +1,69 @@
 # Requirements — Self-Improving Prompt Engine (SIPE)
 
 ## Overview
-A protocol engine (set of markdown files) that drives Claude Code to autonomously iterate on prompts. Given a one-liner, the engine expands it into a buildable prompt, builds a static site, evaluates the output via code review AND visual screenshot review, rewrites the prompt to fix weaknesses, and repeats — with strict guardrails.
+A protocol engine (set of markdown files) that drives Claude Code to autonomously expand, build, evaluate, and rewrite prompts across multiple iteration rounds — proving whether AI can meaningfully improve its own prompts through self-evaluation.
 
 ## User Stories
 
 ### US-1: One-Liner Intake
 **Given** a user provides a single sentence (e.g., "make a beauty website representing horses")
-**When** they launch the engine via the LAUNCH.md prompt
-**Then** the engine expands the one-liner into a structured, buildable prompt (Prompt v1) and freezes the original as immutable for the entire run
+**When** the engine processes the input
+**Then** it freezes the original one-liner as immutable, expands it into a structured buildable prompt (Prompt v1), and logs both to the run directory
 
 ### US-2: Autonomous Build Cycle
-**Given** a prompt version exists (e.g., v1, v2, v3)
-**When** the engine starts a build round
-**Then** it builds a working static site from the prompt in `runs/{run-name}/builds/v{N}/` using lite-mode (Lead Agent writes all code directly)
+**Given** a prompt version (v1, v2, etc.) exists
+**When** the engine executes a build round
+**Then** it produces a working app in `runs/{run-name}/builds/v{N}/` using lite-mode (Lead Agent writes all code directly)
 
-### US-3: Self-Evaluation (Code Review)
-**Given** a build is complete
-**When** the engine evaluates it
-**Then** it reads all generated HTML/CSS/JS files and analyzes structure, styling, architecture, responsiveness, content quality, and completeness
+### US-3: Code-Based Self-Evaluation
+**Given** a build version exists
+**When** the engine evaluates the build
+**Then** it reads all generated HTML/CSS/JS files, analyzes structure, styling, content, and responsiveness, and scores against the evaluation rubric
 
-### US-4: Self-Evaluation (Visual Review)
-**Given** a build is complete and Chrome integration is available
-**When** the engine evaluates it
-**Then** it opens the HTML in Chrome, takes screenshots at desktop (and optionally mobile) viewport widths, and evaluates visual quality, color cohesion, typography, layout balance, and overall feel against the prompt's intent
+### US-4: Visual Self-Evaluation (via Chrome)
+**Given** a build version exists and Claude is running with `--chrome`
+**When** the engine evaluates the build visually
+**Then** it opens the HTML in Chrome, takes screenshots at desktop (and optionally mobile) widths, evaluates visual quality, and saves screenshots to `evaluations/screenshots/v{N}/`
 
-### US-5: Self-Evaluation (Self-Critique)
-**Given** both code and visual reviews are complete
-**When** the engine writes the evaluation report
-**Then** it answers: "What would disappoint a user?", "What's the weakest part?", "Does this feel like what the prompt asked for?" — and produces a scored evaluation report
+### US-5: Self-Critique
+**Given** both code and visual evaluations are complete
+**When** the engine performs self-critique
+**Then** it answers: "What would disappoint a user?", "What's the weakest part?", "Does this feel like what was asked for?"
 
-### US-6: Prompt Rewrite
+### US-6: Prompt Rewriting
 **Given** an evaluation report with scores and weaknesses
 **When** the engine rewrites the prompt
-**Then** every change states what was wrong, what changed, and why — and the rewrite passes all guardrail checks (intent alignment, word limit, no feature explosion, no tech stack drift, no deletion of high-scoring elements)
+**Then** it produces a new prompt version addressing weaknesses scoring below 7/10, with a change log stating what changed and why, while passing all guardrail checks
 
 ### US-7: Traceability Log
 **Given** a run completes (all rounds or early stop)
-**When** the engine writes PROMPT_EVOLUTION.md
-**Then** it contains: frozen original prompt, each expanded prompt version, evaluation scores per round, specific changes made and why, and a final verdict on whether the prompt improved
+**When** the engine finalizes the run
+**Then** it produces `PROMPT_EVOLUTION.md` containing: original prompt (frozen), all expanded versions, scores per round, changes made and why, and a final verdict
 
-### US-8: Guardrail Enforcement (Hard Limits)
+### US-8: Guardrail Enforcement — Hard Limits
 **Given** the engine is mid-run
-**When** any hard guardrail is violated (G1-G8)
-**Then** the violation is logged, the offending action is corrected or the run is halted (depending on guardrail type)
+**When** a hard guardrail is violated (G1-G8)
+**Then** the violation is logged, the offending action is corrected or the run halts, per the guardrail's enforcement rule
 
-### US-9: Guardrail Enforcement (Soft Limits)
+### US-9: Guardrail Enforcement — Soft Limits
 **Given** the engine is mid-run
-**When** a soft limit is triggered (S1-S3: diminishing returns, prompt similarity, oscillation)
-**Then** the violation is logged as a warning; oscillation detected twice triggers a halt
+**When** a soft guardrail triggers (S1-S3)
+**Then** the warning is logged in PROMPT_EVOLUTION.md but the run continues
 
-### US-10: Early Stop on Plateau
-**Given** evaluation scores show diminishing improvement (< 0.5 points between rounds)
-**When** the engine decides whether to continue
-**Then** it may stop early, logging the reasoning in PROMPT_EVOLUTION.md
+### US-10: Early Stop on Diminishing Returns
+**Given** the engine evaluates a build and the score plateau threshold is reached (< 0.5 point improvement)
+**When** the engine considers whether to iterate
+**Then** it stops early with a logged reason explaining why further iteration is unlikely to help
 
-### US-11: Prompt-Specific Evaluation Criteria
-**Given** a user one-liner with subjective qualities (e.g., "beauty", "dark mode", "minimalist")
-**When** the engine creates the evaluation rubric
-**Then** it derives additional criteria beyond the 6 fixed ones, tailored to the prompt's intent
-
-### US-12: Score Regression Detection
-**Given** composite scores from consecutive rounds
-**When** the score decreases by more than 1 point
-**Then** the engine halts the run and logs the regression (G7)
+### US-11: Regression Halt
+**Given** the engine evaluates build v{N}
+**When** the composite score decreases by more than 1 point vs v{N-1}
+**Then** the engine halts and logs the regression per guardrail G7
 
 ## Non-Functional Requirements
 
-### NFR-1: Performance
-- Each build round should complete in under 5 minutes
-- Full 3-round run should complete in under 20 minutes
-
-### NFR-2: Traceability
-- Every decision, score, and change must be logged
-- Screenshots saved for visual audit trail
-
-### NFR-3: Immutability
-- Original one-liner is never modified
-- Tech stack locked after v1 build
-
-### NFR-4: Idempotency
-- Each run is self-contained in its own directory
-- Multiple runs can coexist without interference
+- **Performance:** Each build round should complete in under 5 minutes; full 3-round run under 20 minutes
+- **Portability:** Engine works as a set of markdown protocol files — no dependencies beyond Claude Code
+- **Traceability:** Every decision, score, and change is logged with reasoning
+- **Safety:** 8 hard guardrails + 3 soft guardrails prevent runaway behavior
+- **Extensibility:** Evaluation criteria derived per-run from the user's prompt (not just fixed criteria)

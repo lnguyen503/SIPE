@@ -2,5 +2,7 @@ node_modules/
 dist/
 .env
 *.db
+runs/*/builds/*/node_modules/
+runs/*/builds/*/dist/
 .DS_Store
 Thumbs.db

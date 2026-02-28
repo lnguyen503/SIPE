@@ -124,8 +124,9 @@ Prompt-specific criteria derived from this one-liner:
 - **{Criterion Name}** (weight: {X}%) — {what this criterion measures and why it matters for this prompt}
 - **{Criterion Name 2}** (weight: {X}%) — {description}
 
-Note: The sum of all prompt-specific criterion weights must not exceed 25%. Fixed criteria weights
-in EVALUATION.md will be rescaled proportionally to accommodate prompt-specific criteria.
+Note: Each prompt-specific criterion has a 10% base weight. With up to 3 criteria, the maximum
+total prompt-specific weight is 30%. Fixed criteria weights in EVALUATION.md will be rescaled
+proportionally (×0.90, ×0.80, or ×0.70) to accommodate prompt-specific criteria.
 ```
 
 ### Step 3: Write features.md
@@ -299,6 +300,12 @@ an automatic G6 violation with no subjective re-evaluation.
 | {e.g., "Dark navy (#0a0e1a) background with warm amber (#f4a261) accent color palette"} | Visual Quality | {score}/10 |
 | {e.g., "Hero section with full-bleed horse photography"} | Content Relevance | {score}/10 |
 | {e.g., "CSS grid gallery layout with 3-column desktop, 1-column mobile"} | Responsiveness | {score}/10 |
+
+Format this as a bullet list in the eval report (not a table) for G6 enforcement compatibility:
+```
+- Dark navy (#0a0e1a) background with warm amber (#f4a261) accent color palette: Visual Quality ({score}/10)
+- Hero section with full-bleed horse photography: Content Relevance ({score}/10)
+```
 ```
 
 Be specific enough that the G6 check can make a binary determination: is this element present or absent in the next prompt? Vague entries (e.g., "good color scheme") are not valid Protected Elements.
@@ -396,7 +403,7 @@ If oscillation warning count in this run reaches 2:
   Run halted.
   Best version: v{N-1} (last stable version before detected oscillation)
   ```
-- Return result: HALT_VIOLATIONS (uses the same halt path as G8)
+- Return result: HALT_OSCILLATION
 
 If oscillation warning count is 1 (first occurrence):
 - Log the warning in PROMPT_EVOLUTION.md (but do NOT halt)
@@ -543,6 +550,7 @@ Check why the run ended:
 - **STOP_EARLY** → Verdict candidates: IMPROVED, PLATEAUED
 - **HALT_REGRESSION** → Verdict: REGRESSED (or HALTED if best was still below baseline)
 - **HALT_VIOLATIONS** → Verdict: HALTED
+- **HALT_OSCILLATION** → Verdict: HALTED
 - **Chrome failure affected rounds** → Verdict: UNVERIFIABLE (regardless of other signals)
 
 ### Step 2: Determine UNVERIFIABLE Flag
@@ -625,7 +633,7 @@ Print to the user:
 === SIPE RUN COMPLETE ===
 Run: {run-name}
 Rounds completed: {N} of {max_rounds}
-Stop reason: {Max rounds | Stop early (S1) | Halt regression (G7) | Halt violations (G8) | Halt oscillation (S3)}
+Stop reason: {Max rounds | Stop early (S1) | Halt regression (G7) | Halt violations (G8) | Halt oscillation (S3) | Perfect score (≥9.5)}
 
 Score trajectory:
   v1: {composite}/10

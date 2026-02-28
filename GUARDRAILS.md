@@ -322,12 +322,12 @@ Soft guardrails log warnings but do not increment the violation counter. S1 and 
 
 **Purpose:** Stop the run when continued iteration is unlikely to produce meaningful improvement.
 
-**Enforcement Point:** After every evaluation (round N > 1). Requires tracking the improvement delta from the previous round.
+**Enforcement Point:** After every evaluation (round N ≥ 2). The mandatory stop requires N ≥ 3 (two consecutive deltas).
 
 **Rule:**
-- After each round N (N > 1), compute: `delta_N = score(vN) - score(v{N-1})`
+- After each round N (N ≥ 2), compute: `delta_N = score(vN) - score(v{N-1})`
 - If `delta_N < 0.5`: log a diminishing returns warning
-- If `delta_N < 0.5` AND `delta_{N-1} < 0.5` (two consecutive sub-0.5 rounds): **MANDATORY STOP** — do not treat as optional
+- If N ≥ 3 AND `delta_N < 0.5` AND `delta_{N-1} < 0.5` (two consecutive sub-0.5 rounds): **MANDATORY STOP** — do not treat as optional
 
 **Warning Log Format:**
 ```

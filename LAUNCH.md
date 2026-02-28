@@ -33,7 +33,7 @@ It also works for simple functional apps:
 ## Prompt 1 — Standard Run (3 Rounds)
 
 ```
-Read all .md files in this directory. You are the Self-Improving Prompt Engine (SIPE).
+Read CLAUDE.md first, then follow its Protocol Loading Order to read GUARDRAILS.md, EVALUATION.md, and SELF_IMPROVE.md. You are the Self-Improving Prompt Engine (SIPE).
 
 Run SIPE on this one-liner:
 > {paste your one-liner here}
@@ -49,7 +49,7 @@ Use Chrome (--chrome) for visual evaluation. Log everything to PROMPT_EVOLUTION.
 ## Prompt 2 — Custom Rounds (1–5)
 
 ```
-Read all .md files in this directory. You are the Self-Improving Prompt Engine (SIPE).
+Read CLAUDE.md first, then follow its Protocol Loading Order to read GUARDRAILS.md, EVALUATION.md, and SELF_IMPROVE.md. You are the Self-Improving Prompt Engine (SIPE).
 
 Run SIPE on this one-liner:
 > {paste your one-liner here}
@@ -79,4 +79,4 @@ After a run completes:
 | Evaluation reports | `runs/{run-name}/evaluations/eval-v1.md` etc. |
 | Screenshots | `runs/{run-name}/evaluations/screenshots/v1/desktop.png` |
 
-The run name is slugified from your one-liner. "make a beauty website representing horses" → `runs/beauty-website-representing-horses/`.
+The run name is slugified from your one-liner (max 30 chars). Example: "make a beauty website representing horses" → `runs/make-a-beauty-website-repres/`.

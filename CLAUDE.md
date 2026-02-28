@@ -96,7 +96,7 @@ List each keyword on its own line:
 
 ### Step 5: Extract Feature Baseline
 
-During or after prompt expansion (Step 7), enumerate ALL features described in the expanded prompt as a bulleted list. Write this to `runs/{run-name}/prompts/features.md`:
+During or after prompt expansion (see § Expand in SELF_IMPROVE.md), enumerate ALL features described in the expanded prompt as a bulleted list. Write this to `runs/{run-name}/prompts/features.md`:
 
 ```markdown
 # Frozen Feature List (FROZEN — NEVER MODIFY)
@@ -127,11 +127,11 @@ Initialize the running scores table immediately (you will fill it in after each 
 ```markdown
 ## Running Scores Summary
 
-| Round | Intent Alignment | Visual Quality | Code Quality | Completeness | Content Relevance | Responsiveness | {prompt-specific criteria} | Composite |
-|-------|-----------------|----------------|--------------|--------------|-------------------|----------------|---------------------------|-----------|
-| v1    | —               | —              | —            | —            | —                 | —              | —                         | —         |
-| v2    | —               | —              | —            | —            | —                 | —              | —                         | —         |
-| v3    | —               | —              | —            | —            | —                 | —              | —                         | —         |
+| Round | Composite | Intent | Visual | Code | Complete | Content | Responsive | {Custom1} | {Custom2} | Delta |
+|-------|-----------|--------|--------|------|----------|---------|------------|-----------|-----------|-------|
+| v1    | —         | —      | —      | —    | —        | —       | —          | —         | —         | —     |
+| v2    | —         | —      | —      | —    | —        | —       | —          | —         | —         |       |
+| v3    | —         | —      | —      | —    | —        | —       | —          | —         | —         |       |
 ```
 
 Update the `—` placeholders with actual scores after each evaluation round.
@@ -152,13 +152,13 @@ For round = 1 to max_rounds:
     Execute SELF_IMPROVE.md § Rewrite → produces runs/{run-name}/prompts/v{round}.md
 
   Execute SELF_IMPROVE.md § Build    → produces runs/{run-name}/builds/v{round}/
-  Execute EVALUATION.md  § Evaluate  → produces runs/{run-name}/evaluations/eval-v{round}.md
-  Execute SELF_IMPROVE.md § Evaluate (write eval file, update PROMPT_EVOLUTION.md running table)
+  Execute SELF_IMPROVE.md § Evaluate  → (follows EVALUATION.md rubric, writes eval file, updates PROMPT_EVOLUTION.md running table)
 
   Execute SELF_IMPROVE.md § Round Decision:
     Result = HALT_REGRESSION  → Stop loop. Log reason in PROMPT_EVOLUTION.md. Go to Finalize.
     Result = STOP_EARLY       → Stop loop. Log reason in PROMPT_EVOLUTION.md. Go to Finalize.
     Result = HALT_VIOLATIONS  → Stop loop. Log reason in PROMPT_EVOLUTION.md. Go to Finalize.
+    Result = HALT_OSCILLATION → Stop loop. Log reason in PROMPT_EVOLUTION.md. Go to Finalize.
     Result = FINALIZE         → Max rounds reached. Go to Finalize.
     Result = ITERATE          → Continue to next round.
 
@@ -211,6 +211,28 @@ At intake, determine the tech stack for the entire run (it is locked after v1 pe
 | "app" with "real-time," "multi-view," "complex state," explicit React mention | React + TypeScript |
 
 When in doubt, default to HTML + CSS + vanilla JS. The POC tests prompt improvement, not build complexity.
+
+### Feasibility Gate (checked at intake)
+
+Before proceeding with a run, check the one-liner for scope issues:
+
+**Server-side prompt detection:** If the one-liner contains any of: "real-time," "login," "auth," "database," "API," "server," "backend," "sync," "multi-user," "register," "account":
+- Log: `BUILD_SCOPE_WARNING: One-liner implies server-side functionality. SIPE builds static HTML/CSS/JS only.`
+- Interpret as a frontend simulation (e.g., "real-time chat" → static chat UI mockup with hardcoded messages, "login system" → static login form design only).
+- Document the interpretation in `original.md` under a `## Build Scope Clarification` section.
+
+**Non-visual prompt detection:** If the one-liner contains any of: "CLI," "command line," "terminal," "script," "API," "backend," "library," "function," "package":
+- Log: `PROMPT_TYPE_WARNING: SIPE is designed for visual website/app prompts. This one-liner describes a non-visual artifact.`
+- Ask the user: "This prompt appears to describe a non-visual artifact. SIPE evaluates visual quality via screenshots — would you like to proceed with an HTML simulation, or cancel?"
+- If user confirms: proceed with HTML simulation and document the adaptation.
+
+**Minimum one-liner validation:** If the one-liner is empty, whitespace-only, or fewer than 3 words:
+- Reject immediately: "One-liner is too short to produce a meaningful run. Please provide at least 3 words describing what to build."
+- Do NOT proceed with run initialization.
+
+**Early exit for perfect scores:** If round 1 composite score ≥ 9.5/10:
+- Log: `STOP_EARLY: First-round score exceptional ({score}/10). Further iteration unlikely to produce verifiable improvement.`
+- Skip to § Finalize immediately.
 
 ---
 

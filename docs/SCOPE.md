@@ -15,7 +15,7 @@
 ## Out of Scope (v1.0)
 
 - **No external AI calls** — Single Claude Code session, no API calls to other AIs
-- **No factory integration** — Standalone engine, does not invoke D:\ai-factory
+- **No factory integration** — Standalone engine, standalone, does not invoke external AI build tools
 - **No backend/database/auth** — POC builds are static sites or simple frontend apps
 - **No deployment** — Builds are local only, no Docker or CI/CD
 - **No multi-user runs** — One run at a time

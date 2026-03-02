@@ -8,7 +8,7 @@ Before pasting any prompt below:
 1. Install the **Claude in Chrome** extension from the Chrome Web Store
 2. Open Chrome and connect the extension
 3. Launch Claude Code with: `claude --chrome` (not just `claude`)
-4. Navigate to `D:\ai-self-improving-prompts`
+4. Navigate to the SIPE repository root
 
 > Without `--chrome`, visual evaluation is disabled and scores will be code-inferred only.
 

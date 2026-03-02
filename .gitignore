@@ -2,7 +2,7 @@ node_modules/
 dist/
 .env
 *.db
-runs/*/builds/*/node_modules/
-runs/*/builds/*/dist/
+runs/
 .DS_Store
 Thumbs.db
+.claude/settings.local.json

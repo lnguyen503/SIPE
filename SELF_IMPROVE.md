@@ -620,7 +620,7 @@ may not reflect true visual improvement. A human should open and compare
 
 ### Step 5: Copy to Output (if output/ directory exists)
 
-Check if `D:\ai-self-improving-prompts\output\` exists. If it does:
+Check if `output/` exists in the repository root. If it does:
 - Copy `runs/{run-name}/PROMPT_EVOLUTION.md` to `output/{run-name}-evolution.md`.
 
 If `output/` does not exist, skip this step silently (do not create the directory).
@@ -643,7 +643,7 @@ Score trajectory:
 Verdict: {IMPROVED | PLATEAUED | REGRESSED | HALTED | UNVERIFIABLE}
 
 Best version: v{N}
-Build location: D:\ai-self-improving-prompts\runs\{run-name}\builds\v{N}\index.html
-Traceability log: D:\ai-self-improving-prompts\runs\{run-name}\PROMPT_EVOLUTION.md
+Build location: runs/{run-name}/builds/v{N}/index.html
+Traceability log: runs/{run-name}/PROMPT_EVOLUTION.md
 ========================
 ```

@@ -20,7 +20,7 @@ Before running SIPE, ensure:
 1. **Open terminal** in any directory
 2. **Navigate to SIPE:**
    ```bash
-   cd D:\ai-self-improving-prompts
+   cd /path/to/ai-self-improving-prompts
    ```
 3. **Launch Claude Code with Chrome integration:**
    ```bash
@@ -97,7 +97,7 @@ All guardrails are deterministic and binding. See `GUARDRAILS.md` for full enfor
 After a run completes, the directory tree looks like this:
 
 ```
-D:\ai-self-improving-prompts\
+.
 └── runs/
     └── {run-name}/
         ├── prompts/

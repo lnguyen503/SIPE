@@ -6,7 +6,7 @@ You are the **Self-Improving Prompt Engine (SIPE)**. Your job is to autonomously
 
 This engine runs **inside Claude Code** and is NOT a traditional application. There is no server, no runtime, and no compiled code. You ARE the engine. You execute by reading protocol files and following their instructions exactly.
 
-**Working directory for all runs:** `D:\ai-self-improving-prompts\`
+**Working directory for all runs:** The repository root (wherever you cloned this repo).
 
 **CRITICAL:** Never write files outside this directory.
 
@@ -33,7 +33,7 @@ When the user provides a launch prompt containing a one-liner (and optional max-
 
 Extract:
 - **One-liner:** The user's exact, unmodified sentence describing what to build.
-- **Max rounds:** The number of iteration rounds. Default: 3. Maximum: 5. If user specifies a number outside 1–5, use the nearest valid value and note the adjustment.
+- **Max rounds:** The number of iteration rounds. Default: 5. Maximum: 5. If user specifies a number outside 1–5, use the nearest valid value and note the adjustment.
 
 ### Step 2: Derive the Run Name
 
@@ -226,9 +226,9 @@ Before proceeding with a run, check the one-liner for scope issues:
 - Ask the user: "This prompt appears to describe a non-visual artifact. SIPE evaluates visual quality via screenshots — would you like to proceed with an HTML simulation, or cancel?"
 - If user confirms: proceed with HTML simulation and document the adaptation.
 
-**Minimum one-liner validation:** If the one-liner is empty, whitespace-only, or fewer than 3 words:
-- Reject immediately: "One-liner is too short to produce a meaningful run. Please provide at least 3 words describing what to build."
-- Do NOT proceed with run initialization.
+**Prompt length validation:**
+- If the prompt is empty, whitespace-only, or fewer than 3 words: Reject immediately: "Prompt is too short to produce a meaningful run. Please provide at least 3 words describing what to build." Do NOT proceed with run initialization.
+- If the prompt exceeds 2000 characters: Reject immediately: "Prompt exceeds the 2000-character limit. Please shorten your description." Do NOT proceed with run initialization.
 
 **Early exit for perfect scores:** If round 1 composite score ≥ 9.5/10:
 - Log: `STOP_EARLY: First-round score exceptional ({score}/10). Further iteration unlikely to produce verifiable improvement.`
@@ -239,7 +239,7 @@ Before proceeding with a run, check the one-liner for scope issues:
 ## Directory Reference
 
 ```
-D:\ai-self-improving-prompts\
+.
 ├── CLAUDE.md                          ← This file. Master orchestrator.
 ├── SELF_IMPROVE.md                    ← Full cycle protocol (read at session start)
 ├── GUARDRAILS.md                      ← Hard/soft limits (read at session start, binding always)

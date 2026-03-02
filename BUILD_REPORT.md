@@ -4,7 +4,7 @@
 - **Project:** Self-Improving Prompt Engine (SIPE)
 - **Build Date:** 2026-02-27
 - **Build Mode:** Full (all phases + all checkpoints)
-- **Build Location:** `D:\ai-self-improving-prompts`
+- **Build Location:** Repository root
 - **Version:** v1.0
 
 ## What Was Built

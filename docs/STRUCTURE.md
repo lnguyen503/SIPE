@@ -1,13 +1,13 @@
 # SIPE Directory Structure
 
-Complete layout of every file and folder in `D:\ai-self-improving-prompts\`.
+Complete layout of every file and folder in the SIPE repository.
 
 ---
 
 ## Full Directory Tree
 
 ```
-D:\ai-self-improving-prompts\
+.
 │
 ├── CLAUDE.md                              ← MASTER ORCHESTRATOR (read this first)
 ├── SELF_IMPROVE.md                        ← Build-evaluate-rewrite cycle protocol

@@ -74,7 +74,7 @@ Violations of hard guardrails are logged and increment the violation counter. If
 **Enforcement Point:** At the start of each round decision (after evaluation, before deciding to continue).
 
 **Rule:**
-- Default max rounds: 3
+- Default max rounds: 5
 - User-configurable max rounds: up to 5
 - The round counter is deterministic and increments after each evaluation
 - When round counter reaches max_rounds → finalize immediately, do not rewrite

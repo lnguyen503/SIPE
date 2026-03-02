@@ -52,7 +52,7 @@ Option B requires:
 - Claude Code (already required to use the factory)
 - Chrome with extension (required for visual review regardless of approach)
 
-The target user is a "Factory Operator" already using `D:\ai-factory`. They have Claude Code. They do not need a Node.js application to be set up, debugged, and maintained.
+The target user is a "Factory Operator" already using a companion AI build tool. They have Claude Code. They do not need a Node.js application to be set up, debugged, and maintained.
 
 ### 4. Guardrails Are Easier to Audit and Modify as Prose
 

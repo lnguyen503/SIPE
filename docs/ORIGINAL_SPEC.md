@@ -10,7 +10,7 @@ The question we're answering: **Can an AI meaningfully improve its own prompts t
 
 ## Target Users
 
-1. **Factory Operator** — Someone who already uses the AI Factory (D:\ai-factory) and wants to see if autonomous prompt refinement produces better results than a single-shot build.
+1. **Factory Operator** — Someone who already uses the AI Factory (a companion AI build tool) and wants to see if autonomous prompt refinement produces better results than a single-shot build.
 2. **Prompt Engineer** — Someone interested in whether AI can close the feedback loop on subjective requirements without human intervention.
 
 ## Core Features (MVP)
@@ -25,7 +25,7 @@ The question we're answering: **Can an AI meaningfully improve its own prompts t
 ## User Flows
 
 ### Flow 1: Standard Run (Happy Path)
-1. User navigates to `D:\ai-self-improving-prompts` in Claude Code
+1. User navigates to `the SIPE repository root` in Claude Code
 2. User pastes the launch prompt with their one-liner and desired max rounds (default 3)
 3. Engine reads CLAUDE.md and all protocol files
 4. Engine creates a run directory: `runs/{run-name}/`
@@ -60,7 +60,7 @@ The question we're answering: **Can an AI meaningfully improve its own prompts t
 ## Directory Structure
 
 ```
-D:\ai-self-improving-prompts\
+the SIPE repository root\
 ├── CLAUDE.md                          ← Master rules for the engine
 ├── SELF_IMPROVE.md                    ← Self-evaluation and prompt rewrite protocol
 ├── GUARDRAILS.md                      ← All guardrail rules and violation handling
@@ -271,7 +271,7 @@ Appended to each prompt file:
 ## Out of Scope (v1.0)
 
 - **No external AI calls** — The engine is one Claude Code session. It doesn't call the Anthropic API or other AIs for second opinions.
-- **No full factory integration** — This is standalone. It doesn't invoke D:\ai-factory. That's a future enhancement.
+- **No full factory integration** — This is standalone. It doesn't invoke a companion AI build tool. That's a future enhancement.
 - **No user auth, database, or backend** — POC builds are static sites or simple frontend apps.
 - **No deployment** — Builds are local only. No Docker, no CI/CD.
 - **No multi-user runs** — One run at a time.
@@ -292,7 +292,7 @@ The following must be true before launching a run:
 1. **Claude in Chrome extension** must be installed in your Chrome browser (from Chrome Web Store)
 2. **Launch Claude Code with Chrome integration:** `claude --chrome` (not just `claude`)
 3. **Chrome must be open** and the extension connected before starting a run
-4. The engine directory must exist at `D:\ai-self-improving-prompts`
+4. The engine directory must exist at `the SIPE repository root`
 
 These steps will be documented in the project's `README.md` as a pre-flight checklist.
 
